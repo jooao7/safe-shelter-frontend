@@ -1,3 +1,5 @@
-import { Routes } from '@angular/router';
+import { SheltersComponent } from './pages/shelters/shelters.component';
 
-export const routes: Routes = [];
+export const routes = [
+  { path: '', component: SheltersComponent }
+];

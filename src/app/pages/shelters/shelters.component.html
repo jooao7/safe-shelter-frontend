@@ -1,0 +1,218 @@
+<div class="dashboard">
+
+  <!-- ── SIDEBAR ─────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Safe Shelter</span>
+        <span class="brand-tagline">Central de Apoio</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a class="nav-item nav-item--active">
+        <i class="pi pi-map-marker"></i>
+        <span>Abrigos</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <span class="live-badge">
+        <span class="live-dot"></span>
+        Sistema ativo
+      </span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar__info">
+        <p class="topbar__eyebrow">Dashboard / Abrigos</p>
+        <h1 class="topbar__title">Central de Abrigos</h1>
+      </div>
+      <div class="topbar__meta">
+        <span class="topbar__time">{{ currentTime }}</span>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi__icon-wrap kpi__icon-wrap--navy">
+          <i class="pi pi-home"></i>
+        </div>
+        <div class="kpi__info">
+          <span class="kpi__value">{{ shelters.length }}</span>
+          <span class="kpi__label">Total de Abrigos</span>
+        </div>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <div class="kpi__icon-wrap kpi__icon-wrap--green">
+          <i class="pi pi-check-circle"></i>
+        </div>
+        <div class="kpi__info">
+          <span class="kpi__value kpi__value--green">{{ countByStatus('disponivel') }}</span>
+          <span class="kpi__label">Disponíveis</span>
+        </div>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <div class="kpi__icon-wrap kpi__icon-wrap--amber">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <div class="kpi__info">
+          <span class="kpi__value kpi__value--amber">{{ countByStatus('critico') }}</span>
+          <span class="kpi__label">Críticos</span>
+        </div>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <div class="kpi__icon-wrap kpi__icon-wrap--red">
+          <i class="pi pi-times-circle"></i>
+        </div>
+        <div class="kpi__info">
+          <span class="kpi__value kpi__value--red">{{ countByStatus('lotado') }}</span>
+          <span class="kpi__label">Lotados</span>
+        </div>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <div class="kpi__icon-wrap kpi__icon-wrap--navy">
+          <i class="pi pi-users"></i>
+        </div>
+        <div class="kpi__info">
+          <span class="kpi__value">{{ totalOccupancy }}</span>
+          <span class="kpi__label">Pessoas Abrigadas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Body -->
+    <div class="body-grid">
+
+      <!-- ── FORM ──────────────────────────────── -->
+      <section class="card form-card">
+        <div class="card__header">
+          <h2 class="card__title">
+            <i class="pi pi-plus-circle card__title-icon"></i>
+            Cadastrar Abrigo
+          </h2>
+        </div>
+        <div class="form">
+          <div class="form__field">
+            <label class="form__label">Nome do Abrigo</label>
+            <input pInputText [(ngModel)]="newShelter.name" placeholder="Ex: Escola Estadual Rui Barbosa" class="w-full" />
+          </div>
+          <div class="form__field">
+            <label class="form__label">Endereço</label>
+            <input pInputText [(ngModel)]="newShelter.address" placeholder="Rua, número, bairro" class="w-full" />
+          </div>
+          <div class="form__row">
+            <div class="form__field">
+              <label class="form__label">Cidade</label>
+              <input pInputText [(ngModel)]="newShelter.city" placeholder="Cidade" class="w-full" />
+            </div>
+            <div class="form__field form__field--sm">
+              <label class="form__label">Capacidade</label>
+              <input pInputText type="number" [(ngModel)]="newShelter.capacity" placeholder="0" class="w-full" />
+            </div>
+          </div>
+          <div class="form__field">
+            <label class="form__label">Ocupação Atual</label>
+            <input pInputText type="number" [(ngModel)]="newShelter.current_occupancy" placeholder="0" class="w-full" />
+          </div>
+          <button pButton
+            label="Registrar Abrigo"
+            icon="pi pi-check"
+            (click)="addShelter()"
+            class="w-full"
+            [disabled]="!newShelter.name || !newShelter.city">
+          </button>
+        </div>
+      </section>
+
+      <!-- ── TABLE ─────────────────────────────── -->
+      <section class="card table-card">
+        <div class="card__header card__header--row">
+          <h2 class="card__title">
+            <i class="pi pi-list card__title-icon"></i>
+            Abrigos Cadastrados
+          </h2>
+          <div class="search-wrap">
+            <i class="pi pi-search search-ico"></i>
+            <input type="text" [(ngModel)]="searchTerm" placeholder="Buscar abrigo..." class="search-input" />
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredShelters"
+            [paginator]="true"
+            [rows]="6"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords} abrigos">
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Abrigo</th>
+                <th>Cidade</th>
+                <th>Ocupação</th>
+                <th>Status</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-shelter>
+              <tr>
+                <td><span class="cell-name">{{ shelter.name }}</span></td>
+                <td>
+                  <span class="cell-city">
+                    <i class="pi pi-map-marker" style="font-size:11px;opacity:.4;margin-right:4px"></i>
+                    {{ shelter.city }}
+                  </span>
+                </td>
+                <td>
+                  <div class="occ-wrap">
+                    <div class="occ-bar">
+                      <div class="occ-fill occ-fill--{{ shelter.status }}"
+                        [style.width]="getOccupancyPercent(shelter) + '%'">
+                      </div>
+                    </div>
+                    <span class="occ-text">{{ shelter.current_occupancy }}/{{ shelter.capacity }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="pill pill--{{ shelter.status }}">
+                    {{ getStatusLabel(shelter.status) }}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="4">
+                  <div class="empty">
+                    <i class="pi pi-inbox"></i>
+                    <p>Nenhum abrigo encontrado</p>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+
+          </p-table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
